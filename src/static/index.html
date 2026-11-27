@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双雷达生命树剧场 · Opportunity Garden</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --glass: rgba(16, 18, 22, 0.72);
+      --glass-strong: rgba(16, 18, 22, 0.88);
+      --border: rgba(255, 245, 225, 0.11);
+      --border-hi: rgba(245, 184, 72, 0.42);
+      --text: #ece7dc;
+      --muted: #9b9588;
+      --accent: #f2b84b;
+      --teal: #34d399;
+      --sky: #38bdf8;
+      --danger: #f87171;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #gardenCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: grab;
+    }
+    #gardenCanvas.hovering { cursor: pointer; }
+
+    .hud-top {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .capsule {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+    .hud-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 26px 4px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239b9588' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-position: right 10px center;
+      background-size: 10px 6px;
+      background-repeat: no-repeat;
+    }
+    .hud-select option {
+      background: #14161a;
+      color: var(--text);
+    }
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 245, 225, 0.26);
+    }
+    .hud-btn.primary {
+      background: linear-gradient(135deg, #eab308, #d97706);
+      color: #12100c;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .hud-btn.primary:hover { filter: brightness(1.08); }
+    .hud-btn.active {
+      border-color: var(--border-hi);
+      color: var(--accent);
+      background: rgba(242, 184, 75, 0.12);
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .stat-chip b { color: var(--text); font-weight: 600; }
+    .stat-chip .dot-a { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 6px var(--teal); }
+    .stat-chip .dot-b { width: 6px; height: 6px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 6px var(--sky); }
+    .stat-chip .dot-c { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+    .hud-bottom {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      width: min(760px, calc(100vw - 32px));
+      padding: 12px 16px 11px;
+      border-radius: 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    input[type="range"]#scrubber {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      appearance: none;
+      background: rgba(255, 245, 225, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]#scrubber::-webkit-slider-thumb {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fffbeb;
+      box-shadow: 0 0 12px rgba(242, 184, 75, 0.75);
+      cursor: pointer;
+    }
+    .milestones {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ms-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .ms-btn:hover, .ms-btn.active { color: var(--accent); font-weight: 600; }
+
+    .narrative-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 245, 225, 0.08);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .phase-badge {
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .phase-desc {
+      flex: 1;
+      color: #c9c3b6;
+    }
+    .pct-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      width: min(360px, calc(100vw - 40px));
+      max-height: calc(100vh - 205px);
+      overflow-y: auto;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+      z-index: 25;
+      transform: translateX(calc(100% + 36px));
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      user-select: text;
+    }
+    .drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .drawer-kicker {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .drawer-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .drawer-close {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover { color: var(--text); }
+    .drawer-body {
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: #d6d0c4;
+    }
+    .drawer-kv {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 245, 225, 0.07);
+    }
+    .drawer-kv-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .drawer-quote {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-left: 2px solid var(--sky);
+      background: rgba(56, 189, 248, 0.07);
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #dbeafe;
+      word-break: break-word;
+    }
+    .drawer-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--sky);
+      text-decoration: underline;
+    }
+
+    .hover-tip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      font-size: 11.5px;
+      max-width: 250px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .hover-tip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.cinema .hud-top,
+    body.cinema .hud-bottom,
+    body.cinema .drawer {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cinemaExitBtn {
+      display: none;
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 40;
+    }
+    body.cinema #cinemaExitBtn { display: inline-flex; }
+
+    #cinemaCaption {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(10, 12, 15, 0.68);
+      border: 1px solid rgba(255, 245, 225, 0.12);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      z-index: 35;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100vw - 40px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.cinema #cinemaCaption { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="gardenCanvas"></canvas>
+
+  <header class="hud-top">
+    <div class="capsule">
+      <span class="brand-dot"></span>
+      <span class="brand-name">双雷达生命树剧场</span>
+      <span class="sep"></span>
+      <select id="originSelect" class="hud-select" title="切换展示的行业种子"></select>
+      <label class="hud-btn" title="导入本地 opportunity-radar 导出的 desk.json">
+        载入 JSON
+        <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;">
+      </label>
+    </div>
+
+    <div class="capsule">
+      <span class="stat-chip"><span class="dot-a"></span>嗅探分支 <b id="statBranches">0</b></span>
+      <span class="sep"></span>
+      <span class="stat-chip"><span class="dot-b"></span>radar核验 <b id="statSources">0</b></span>
+      <span class="sep"></span>
+      <span class="stat-chip"><span class="dot-c"></span>强证 <b id="statStrong">0</b></span>
+      <span class="sep"></span>
+      <button id="labelsToggleBtn" class="hud-btn active" title="显示或隐藏枝干标签">标签</button>
+      <button id="cinemaBtn" class="hud-btn" title="隐藏控制栏，沉浸式观看/录屏">纯净演示</button>
+    </div>
+  </header>
+
+  <button id="cinemaExitBtn" class="hud-btn">退出纯净演示 (Esc)</button>
+  <div id="cinemaCaption"></div>
+
+  <aside id="drawer" class="drawer" aria-label="节点实证详情">
+    <div class="drawer-head">
+      <div>
+        <div id="drawerKicker" class="drawer-kicker">RADAR EVIDENCE</div>
+        <div id="drawerTitle" class="drawer-title">点击树枝或地下矿点查看详情</div>
+      </div>
+      <button id="drawerClose" class="drawer-close" title="关闭">✕</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <div id="hoverTip" class="hover-tip"></div>
+
+  <footer class="hud-bottom">
+    <div class="timeline-row">
+      <button id="playBtn" class="hud-btn primary" style="min-width:92px;justify-content:center;">⏸ 暂停</button>
+      <button id="replayBtn" class="hud-btn">重播</button>
+      <div class="scrubber-wrap">
+        <input id="scrubber" type="range" min="0" max="1000" value="0">
+        <div class="milestones">
+          <button class="ms-btn" data-p="0.10">01 埋种扎根</button>
+          <button class="ms-btn" data-p="0.34">02 养分破土</button>
+          <button class="ms-btn" data-p="0.58">03 红线剪枝</button>
+          <button class="ms-btn" data-p="0.80">04 强证开花</button>
+          <button class="ms-btn" data-p="1.00">05 挂果收成</button>
+        </div>
+      </div>
+      <span id="pctReadout" class="pct-readout">0%</span>
+    </div>
+    <div class="narrative-row">
+      <span id="phaseBadge" class="phase-badge">阶段 1 · 双雷达扎根探测</span>
+      <span id="phaseDesc" class="phase-desc">正在初始化双雷达养分场…</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/garden-app.js"></script>
+</body>
+</html>

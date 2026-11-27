@@ -1,0 +1,12 @@
+{
+  "name": "opportunity-garden",
+  "version": "0.1.0",
+  "description": "双雷达生命树剧场：将商机嗅探器与 radar 实证引擎的养分传输与演化过程可视化为从埋种扎根到开花结果的活体植物剧场（零依赖）。",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}
