@@ -51,7 +51,7 @@ const app = {
   doc: createDemoDeskDoc(),
   originId: null,
   radarDetail: null,
-  progress: 0,
+  progress: 0.88,
   playing: true,
   showLabels: true,
   portrait: false,
@@ -311,7 +311,7 @@ function rebuildScene() {
 
   // Real radar source satellites orbiting Radar B + real clue satellites orbiting Radar A
   const leftSatellites = branches.slice(0, 6).map((b, i, arr) => {
-    const a = lerp(-Math.PI * 0.72, Math.PI * 0.72, arr.length <= 1 ? 0.5 : i / (arr.length - 1)) + Math.PI;
+    const a = lerp(-Math.PI * 0.58, Math.PI * 0.58, arr.length <= 1 ? 0.5 : i / (arr.length - 1)) + Math.PI;
     const rad = isPortrait ? 38 : 54;
     return {
       id: 'sat_a_' + b.id,
@@ -532,23 +532,23 @@ function updateNarrative(p, sc) {
   let badge = '';
   let desc = '';
   if (p < 0.18) {
-    badge = 'PHASE 01 · 双雷达信号注入';
-    desc = `左（商机嗅探）与右（${sc.radarSources.length} 条公开核验源）双雷达并行发射脉冲，向「${title}」原点核心输送初始能量。`;
+    badge = '01 · 信号注入';
+    desc = `上（嗅探）与下（${sc.radarSources.length} 条核验源）双雷达向「${title}」汇入初始脉冲。`;
   } else if (p < 0.44) {
-    badge = 'PHASE 02 · 流光脉络分流';
-    desc = `能量流经核心枢纽向外分发至 ${sc.cardNodes.length} 条商业路径，形成可被逐条验证的清晰分支网络。`;
+    badge = '02 · 路径分流';
+    desc = `推演拆分为 ${sc.cardNodes.length} 条可验证商业路径。`;
   } else if (p < 0.66) {
     const fc = sc.cardNodes.filter(c => c.isFalsified).length;
-    badge = 'PHASE 03 · 红线断流剪除';
+    badge = '03 · 红线剪除';
     desc = fc
-      ? `审计信号触发 ${fc} 条红线/低净利证伪，光束在节点入口处瞬间截断熄灭，全部算力与流量收敛到健康分支。`
-      : '过滤弱假设分支，流光能量集中供给高壁垒路径。';
+      ? `触发 ${fc} 条红线/低净利证伪并截断，算力收敛至高壁垒分支。`
+      : '过滤弱假设分支，集中供给高壁垒路径。';
   } else if (p < 0.86) {
-    badge = 'PHASE 04 · 强证节点点亮';
-    desc = `累计 ${sc.verifiedCount} 条原文核验通过（${sc.strongCount} STRONG / ${sc.highClaimsCount} 高信主张），达标方向亮起琥珀 Border Beam 流光框。`;
+    badge = '04 · 强证点亮';
+    desc = `${sc.verifiedCount} 条原文核验通过（${sc.strongCount} STRONG · ${sc.highClaimsCount} 高信主张）。`;
   } else {
-    badge = 'PHASE 05 · 锁定落地收成';
-    desc = `核心商业方向与开源效率工具已全部点亮——点击任意流光卡片或雷达矿点，直接核查毛利、红线与原文链接。`;
+    badge = '05 · 落地收成';
+    desc = `核心方向与效率工具已就绪，点击任意节点或矿点核查实证。`;
   }
   phaseBadge.textContent = badge;
   phaseDesc.textContent = desc;
@@ -603,6 +603,8 @@ function drawFrame(now) {
   // 2. Render Conduit Tracks + Magic UI Animated Beams
   const deadFade = smoothstep(0.45, 0.64, p);
   sc.conduits.forEach((conduit, cIdx) => {
+    // Architectural guide rail always visible across full stage
+    drawPartialBezier(conduit.curve, 1, 'rgba(255, 255, 255, 0.055)', 1, 1, false);
     const g = smoothstep(conduit.tStart, conduit.tEnd, p);
     if (g <= 0.01) return;
 
@@ -652,24 +654,21 @@ function drawFrame(now) {
     ctx.save();
     ctx.fillStyle = COLORS.cardBg;
     ctx.strokeStyle = radar.color;
-    ctx.lineWidth = 1.6;
-    ctx.shadowColor = radar.color;
-    ctx.shadowBlur = 12;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(radar.x, radar.y, 14, 0, Math.PI * 2);
+    ctx.arc(radar.x, radar.y, 13, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = radar.color;
     ctx.beginPath();
-    ctx.arc(radar.x, radar.y, 4.5, 0, Math.PI * 2);
+    ctx.arc(radar.x, radar.y, 3.8, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.shadowBlur = 0;
     ctx.font = '600 10.5px ui-monospace, "PingFang SC", monospace';
-    ctx.fillStyle = radar.color;
+    ctx.fillStyle = COLORS.muted;
     ctx.textAlign = 'center';
-    ctx.fillText(radar.title, radar.x, radar.y + 28);
+    ctx.fillText(radar.title, radar.x, radar.y + 44);
     ctx.restore();
 
     // Real source / clue satellites linked to emitter
@@ -723,9 +722,9 @@ function drawFrame(now) {
     stripeColor: p > 0.24 ? COLORS.sprout : COLORS.seed,
     title: sc.origin.title,
     meta: sc.origin.earn || '核心行业原点',
-    badge: p > 0.24 ? 'SEED ACTIVE' : 'SEED',
-    badgeColor: p > 0.24 ? COLORS.sprout : COLORS.dim,
-    alpha: Math.max(0.5, coreG),
+    badge: null,
+    badgeColor: COLORS.dim,
+    alpha: Math.max(0.6, coreG),
     borderBeam: coreBeam,
   });
   app.hitTargets.push({
@@ -949,7 +948,7 @@ async function selectOrigin(originId) {
     ? DEMO_RADAR_SNAPSHOTS[origin.radarPack]
     : null;
   rebuildScene();
-  app.progress = 0;
+  app.progress = 0.88;
   app.playing = true;
   playBtn.textContent = '⏸ 暂停';
 }

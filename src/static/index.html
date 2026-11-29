@@ -157,12 +157,12 @@
       border-color: var(--border-strong);
     }
     .hud-btn.primary {
-      background: #fafafa;
-      color: #09090b;
-      border-color: #fafafa;
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.24);
       font-weight: 600;
     }
-    .hud-btn.primary:hover { background: #e4e4e7; }
+    .hud-btn.primary:hover { background: rgba(255, 255, 255, 0.16); }
     .hud-btn.active {
       border-color: rgba(245, 158, 11, 0.5);
       color: var(--amber);
@@ -248,15 +248,21 @@
     .ms-btn:hover, .ms-btn.active { color: var(--text); font-weight: 600; }
 
     .narrative-row {
-      margin-top: 8px;
-      padding-top: 8px;
+      margin-top: 6px;
+      padding-top: 6px;
       border-top: 1px solid var(--border);
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      line-height: 1.45;
+      gap: 12px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    #phaseDesc {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .phase-badge {
       white-space: nowrap;
@@ -437,26 +443,24 @@
   <header class="hud-top">
     <div class="capsule">
       <span class="brand-dot"></span>
-      <span class="brand-name">双雷达流光演化剧场</span>
+      <span class="brand-name">Opportunity Garden</span>
       <span class="sep"></span>
       <select id="originSelect" class="hud-select" title="切换展示的行业种子"></select>
-      <label class="hud-btn" title="导入本地 opportunity-radar 导出的 desk.json">
-        载入 JSON
+      <label class="hud-btn" title="导入本地 desk.json">
+        导入
         <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;">
       </label>
     </div>
 
     <div class="capsule">
-      <span class="stat-chip"><span class="dot-a"></span>分支 <b id="statBranches">0</b></span>
+      <span class="stat-chip"><span class="dot-a"></span><b id="statBranches">0</b> 路径</span>
+      <span class="stat-chip"><span class="dot-b"></span><b id="statSources">0</b> 来源</span>
+      <span class="stat-chip"><span class="dot-c"></span><b id="statStrong">0</b> 强证</span>
       <span class="sep"></span>
-      <span class="stat-chip"><span class="dot-b"></span>核验源 <b id="statSources">0</b></span>
-      <span class="sep"></span>
-      <span class="stat-chip"><span class="dot-c"></span>强证 <b id="statStrong">0</b></span>
-      <span class="sep"></span>
-      <button id="aspectToggleBtn" class="hud-btn" title="切换 16:9 横屏 / 9:16 竖屏录屏模式">16:9 横屏</button>
-      <button id="exportPngBtn" class="hud-btn" title="导出当前画面为高分辨率 PNG">导出 PNG</button>
+      <button id="aspectToggleBtn" class="hud-btn" title="切换 16:9 横屏 / 9:16 竖屏录屏模式">16:9</button>
+      <button id="exportPngBtn" class="hud-btn" title="导出当前画面为高分辨率 PNG">PNG</button>
       <button id="labelsToggleBtn" class="hud-btn active" title="显示或隐藏节点文字">标签</button>
-      <button id="cinemaBtn" class="hud-btn" title="隐藏控制栏，沉浸式演示或录屏">纯净演示</button>
+      <button id="cinemaBtn" class="hud-btn" title="隐藏控制栏，沉浸式演示或录屏">演示</button>
     </div>
   </header>
 
