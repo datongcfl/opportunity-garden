@@ -3,22 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>双雷达生命树剧场 · Opportunity Garden</title>
+  <title>双雷达流光演化剧场 · Opportunity Garden</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
-      --bg: #0a0b0d;
-      --glass: rgba(16, 18, 22, 0.72);
-      --glass-strong: rgba(16, 18, 22, 0.88);
-      --border: rgba(255, 245, 225, 0.11);
-      --border-hi: rgba(245, 184, 72, 0.42);
-      --text: #ece7dc;
-      --muted: #9b9588;
-      --accent: #f2b84b;
-      --teal: #34d399;
+      --bg: #09090b;
+      --surface: rgba(17, 17, 20, 0.84);
+      --surface-solid: #111114;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --emerald: #34d399;
       --sky: #38bdf8;
-      --danger: #f87171;
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --amber: #f59e0b;
+      --gold: #eab308;
+      --danger: #ef4444;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
@@ -36,53 +38,77 @@
       user-select: none;
     }
 
-    #gardenCanvas {
+    #stageFrame {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    #canvasWrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.3s ease;
+    }
+
+    body.portrait #canvasWrap {
+      width: min(440px, calc(100vw - 24px));
+      height: min(782px, calc(100vh - 156px));
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+    }
+
+    #gardenCanvas {
+      width: 100%;
+      height: 100%;
       display: block;
-      cursor: grab;
+      cursor: default;
     }
     #gardenCanvas.hovering { cursor: pointer; }
 
+    /* shadcn-style floating top HUD */
     .hud-top {
       position: fixed;
-      top: 18px;
-      left: 20px;
-      right: 20px;
+      top: 16px;
+      left: 18px;
+      right: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
       z-index: 20;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.25s ease;
     }
     .capsule {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--glass);
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
     .brand-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--teal);
-      box-shadow: 0 0 10px var(--teal);
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
     .brand-name {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: -0.01em;
     }
     .sep {
       width: 1px;
@@ -92,121 +118,123 @@
     .hud-select {
       appearance: none;
       -webkit-appearance: none;
-      -moz-appearance: none;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 26px 4px 12px;
+      border-radius: 7px;
+      padding: 4px 24px 4px 10px;
       font-size: 12px;
       font-family: inherit;
       outline: none;
       cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239b9588' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-position: right 10px center;
-      background-size: 10px 6px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a1a1aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-position: right 8px center;
+      background-size: 9px 5px;
       background-repeat: no-repeat;
     }
     .hud-select option {
-      background: #14161a;
+      background: var(--surface-solid);
       color: var(--text);
     }
     .hud-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 11px;
-      border-radius: 999px;
+      padding: 5px 10px;
+      border-radius: 7px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.03);
       color: var(--text);
       font-size: 12px;
+      font-weight: 500;
       font-family: inherit;
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
     .hud-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 245, 225, 0.26);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-strong);
     }
     .hud-btn.primary {
-      background: linear-gradient(135deg, #eab308, #d97706);
-      color: #12100c;
-      border-color: transparent;
+      background: #fafafa;
+      color: #09090b;
+      border-color: #fafafa;
       font-weight: 600;
     }
-    .hud-btn.primary:hover { filter: brightness(1.08); }
+    .hud-btn.primary:hover { background: #e4e4e7; }
     .hud-btn.active {
-      border-color: var(--border-hi);
-      color: var(--accent);
-      background: rgba(242, 184, 75, 0.12);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.10);
     }
 
     .stat-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       font-family: var(--font-mono);
     }
     .stat-chip b { color: var(--text); font-weight: 600; }
-    .stat-chip .dot-a { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 6px var(--teal); }
-    .stat-chip .dot-b { width: 6px; height: 6px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 6px var(--sky); }
-    .stat-chip .dot-c { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .dot-a, .dot-b, .dot-c { width: 6px; height: 6px; border-radius: 50%; }
+    .dot-a { background: var(--emerald); }
+    .dot-b { background: var(--sky); }
+    .dot-c { background: var(--amber); }
 
+    /* Bottom timeline scrubber */
     .hud-bottom {
       position: fixed;
       left: 50%;
-      bottom: 20px;
+      bottom: 16px;
       transform: translateX(-50%);
-      width: min(760px, calc(100vw - 32px));
-      padding: 12px 16px 11px;
-      border-radius: 18px;
-      background: var(--glass);
+      width: min(760px, calc(100vw - 28px));
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
       z-index: 20;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.25s ease;
     }
     .timeline-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .scrubber-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     input[type="range"]#scrubber {
       width: 100%;
       height: 4px;
       border-radius: 99px;
       appearance: none;
-      background: rgba(255, 245, 225, 0.14);
+      background: rgba(255, 255, 255, 0.14);
       outline: none;
       cursor: pointer;
     }
     input[type="range"]#scrubber::-webkit-slider-thumb {
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid #fffbeb;
-      box-shadow: 0 0 12px rgba(242, 184, 75, 0.75);
+      background: #fafafa;
+      border: 2px solid #09090b;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
       cursor: pointer;
     }
     .milestones {
       display: flex;
       justify-content: space-between;
       font-size: 11px;
-      color: var(--muted);
+      color: var(--dim);
     }
     .ms-btn {
       background: none;
@@ -215,31 +243,31 @@
       color: inherit;
       font: inherit;
       cursor: pointer;
-      transition: color 0.2s ease;
+      transition: color 0.16s ease;
     }
-    .ms-btn:hover, .ms-btn.active { color: var(--accent); font-weight: 600; }
+    .ms-btn:hover, .ms-btn.active { color: var(--text); font-weight: 600; }
 
     .narrative-row {
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 245, 225, 0.08);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.45;
     }
     .phase-badge {
       white-space: nowrap;
       font-size: 11px;
       font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      color: var(--amber);
     }
     .phase-desc {
       flex: 1;
-      color: #c9c3b6;
+      color: var(--muted);
     }
     .pct-readout {
       font-family: var(--font-mono);
@@ -249,24 +277,23 @@
       text-align: right;
     }
 
+    /* shadcn right-side Sheet drawer */
     .drawer {
       position: fixed;
-      top: 76px;
-      right: 20px;
-      width: min(360px, calc(100vw - 40px));
-      max-height: calc(100vh - 205px);
+      top: 68px;
+      right: 18px;
+      width: min(370px, calc(100vw - 36px));
+      max-height: calc(100vh - 190px);
       overflow-y: auto;
       padding: 16px 18px;
-      border-radius: 16px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+      border-radius: 12px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       z-index: 25;
       transform: translateX(calc(100% + 36px));
       opacity: 0;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       user-select: text;
     }
     .drawer.open {
@@ -279,58 +306,59 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
     .drawer-kicker {
-      font-size: 11px;
+      font-size: 10.5px;
       font-family: var(--font-mono);
       letter-spacing: 0.04em;
-      color: var(--accent);
+      color: var(--amber);
       margin-bottom: 3px;
     }
     .drawer-title {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 14.5px;
+      font-weight: 600;
       line-height: 1.35;
       color: var(--text);
     }
     .drawer-close {
-      background: rgba(255,255,255,0.06);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       color: var(--muted);
       width: 26px;
       height: 26px;
-      border-radius: 50%;
+      border-radius: 7px;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .drawer-close:hover { color: var(--text); }
+    .drawer-close:hover { color: var(--text); border-color: var(--border-strong); }
     .drawer-body {
       font-size: 12.5px;
-      line-height: 1.62;
-      color: #d6d0c4;
+      line-height: 1.6;
+      color: #d4d4d8;
     }
     .drawer-kv {
       margin-top: 10px;
       padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 245, 225, 0.07);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
     }
     .drawer-kv-label {
       font-size: 10.5px;
-      color: var(--muted);
+      color: var(--dim);
       margin-bottom: 3px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
     }
     .drawer-quote {
       margin-top: 10px;
       padding: 9px 11px;
       border-left: 2px solid var(--sky);
       background: rgba(56, 189, 248, 0.07);
-      border-radius: 0 8px 8px 0;
+      border-radius: 0 7px 7px 0;
       font-size: 12px;
-      color: #dbeafe;
+      color: #e0f2fe;
       word-break: break-word;
     }
     .drawer-link {
@@ -345,16 +373,16 @@
       position: fixed;
       pointer-events: none;
       z-index: 30;
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
       font-size: 11.5px;
       max-width: 250px;
       opacity: 0;
       transform: translateY(4px);
-      transition: opacity 0.14s ease, transform 0.14s ease;
+      transition: opacity 0.12s ease, transform 0.12s ease;
     }
     .hover-tip.show {
       opacity: 1;
@@ -380,15 +408,14 @@
       display: none;
       position: fixed;
       left: 50%;
-      bottom: 26px;
+      bottom: 22px;
       transform: translateX(-50%);
-      padding: 8px 18px;
+      padding: 7px 16px;
       border-radius: 999px;
-      background: rgba(10, 12, 15, 0.68);
-      border: 1px solid rgba(255, 245, 225, 0.12);
-      backdrop-filter: blur(10px);
-      font-size: 13px;
-      letter-spacing: 0.03em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      font-size: 12.5px;
       color: var(--text);
       z-index: 35;
       pointer-events: none;
@@ -401,12 +428,16 @@
   </style>
 </head>
 <body>
-  <canvas id="gardenCanvas"></canvas>
+  <div id="stageFrame">
+    <div id="canvasWrap">
+      <canvas id="gardenCanvas"></canvas>
+    </div>
+  </div>
 
   <header class="hud-top">
     <div class="capsule">
       <span class="brand-dot"></span>
-      <span class="brand-name">双雷达生命树剧场</span>
+      <span class="brand-name">双雷达流光演化剧场</span>
       <span class="sep"></span>
       <select id="originSelect" class="hud-select" title="切换展示的行业种子"></select>
       <label class="hud-btn" title="导入本地 opportunity-radar 导出的 desk.json">
@@ -416,14 +447,16 @@
     </div>
 
     <div class="capsule">
-      <span class="stat-chip"><span class="dot-a"></span>嗅探分支 <b id="statBranches">0</b></span>
+      <span class="stat-chip"><span class="dot-a"></span>分支 <b id="statBranches">0</b></span>
       <span class="sep"></span>
-      <span class="stat-chip"><span class="dot-b"></span>radar核验 <b id="statSources">0</b></span>
+      <span class="stat-chip"><span class="dot-b"></span>核验源 <b id="statSources">0</b></span>
       <span class="sep"></span>
       <span class="stat-chip"><span class="dot-c"></span>强证 <b id="statStrong">0</b></span>
       <span class="sep"></span>
-      <button id="labelsToggleBtn" class="hud-btn active" title="显示或隐藏枝干标签">标签</button>
-      <button id="cinemaBtn" class="hud-btn" title="隐藏控制栏，沉浸式观看/录屏">纯净演示</button>
+      <button id="aspectToggleBtn" class="hud-btn" title="切换 16:9 横屏 / 9:16 竖屏录屏模式">16:9 横屏</button>
+      <button id="exportPngBtn" class="hud-btn" title="导出当前画面为高分辨率 PNG">导出 PNG</button>
+      <button id="labelsToggleBtn" class="hud-btn active" title="显示或隐藏节点文字">标签</button>
+      <button id="cinemaBtn" class="hud-btn" title="隐藏控制栏，沉浸式演示或录屏">纯净演示</button>
     </div>
   </header>
 
@@ -434,7 +467,7 @@
     <div class="drawer-head">
       <div>
         <div id="drawerKicker" class="drawer-kicker">RADAR EVIDENCE</div>
-        <div id="drawerTitle" class="drawer-title">点击树枝或地下矿点查看详情</div>
+        <div id="drawerTitle" class="drawer-title">点击流光节点或矿点查看详情</div>
       </div>
       <button id="drawerClose" class="drawer-close" title="关闭">✕</button>
     </div>
@@ -445,23 +478,23 @@
 
   <footer class="hud-bottom">
     <div class="timeline-row">
-      <button id="playBtn" class="hud-btn primary" style="min-width:92px;justify-content:center;">⏸ 暂停</button>
+      <button id="playBtn" class="hud-btn primary" style="min-width:86px;justify-content:center;">⏸ 暂停</button>
       <button id="replayBtn" class="hud-btn">重播</button>
       <div class="scrubber-wrap">
         <input id="scrubber" type="range" min="0" max="1000" value="0">
         <div class="milestones">
-          <button class="ms-btn" data-p="0.10">01 埋种扎根</button>
-          <button class="ms-btn" data-p="0.34">02 养分破土</button>
-          <button class="ms-btn" data-p="0.58">03 红线剪枝</button>
-          <button class="ms-btn" data-p="0.80">04 强证开花</button>
-          <button class="ms-btn" data-p="1.00">05 挂果收成</button>
+          <button class="ms-btn" data-p="0.12">01 信号注入</button>
+          <button class="ms-btn" data-p="0.34">02 脉络分流</button>
+          <button class="ms-btn" data-p="0.58">03 红线断流</button>
+          <button class="ms-btn" data-p="0.80">04 强证流光</button>
+          <button class="ms-btn" data-p="1.00">05 锁定收成</button>
         </div>
       </div>
       <span id="pctReadout" class="pct-readout">0%</span>
     </div>
     <div class="narrative-row">
-      <span id="phaseBadge" class="phase-badge">阶段 1 · 双雷达扎根探测</span>
-      <span id="phaseDesc" class="phase-desc">正在初始化双雷达养分场…</span>
+      <span id="phaseBadge" class="phase-badge">PHASE 01 · 双雷达信号注入</span>
+      <span id="phaseDesc" class="phase-desc">正在初始化双雷达流光能量脉络…</span>
     </div>
   </footer>
 
